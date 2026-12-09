@@ -4,133 +4,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Service Status Dashboard</title>
-    <link rel="stylesheet" href="invalid-styles.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-<div class="dashboard">
-
-    <!-- Header -->
-    <div class="header">
+ 
+<div class="container">
+ 
+    <header>
         <div>
             <h1>Service Status Dashboard</h1>
-            <p>IT Operations • Demo Environment</p>
+            <p>IT Operations · Demo Environment</p>
         </div>
-        <button class="release-btn">Release v1</button>
-    </div>
-
-    <!-- Alert -->
-    <div class="alert-box">
-        ⚫ Some services are affected
-    </div>
-
-    <!-- Summary Cards -->
-    <div class="summary">
-        <div class="card operational">
-            <span class="count">1</span>
-            <span>Operational</span>
+        <span class="release">Release v1</span>
+    </header>
+ 
+    <section class="status-banner">
+        Some services are affected
+    </section>
+ 
+    <section class="status-summary">
+        <div class="card operational">1 Operational</div>
+        <div class="card degraded">1 Degraded</div>
+        <div class="card outage">1 Outage</div>
+    </section>
+ 
+    <section>
+        <div class="service-header">
+            <h2>Service Status</h2>
+ 
+            <select id="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="Operational">Operational</option>
+                <option value="Degraded">Degraded</option>
+                <option value="Outage">Outage</option>
+            </select>
         </div>
-
-        <div class="card degraded">
-            <span class="count">1</span>
-            <span>Degraded</span>
-        </div>
-
-        <div class="card outage">
-            <span class="count">1</span>
-            <span>Outage</span>
-        </div>
-    </div>
-
-    <!-- Service Status -->
-    <div class="section">
-        <div class="section-header">
-            <h2>Service status</h2>
-
-            <div class="filter-area">
-                <label>Filter by status</label>
-                <select id="statusFilter">
-                    <option value="all">All statuses</option>
-                    <option value="Operational">Operational</option>
-                    <option value="Degraded">Degraded</option>
-                    <option value="Outage">Outage</option>
-                </select>
-            </div>
-        </div>
-
+ 
         <table>
             <thead>
                 <tr>
                     <th>Service</th>
                     <th>Status</th>
-                    <th>Latest update</th>
+                    <th>Latest Update</th>
                 </tr>
             </thead>
-            <tbody id="serviceTable">
-                <tr data-status="Operational">
-                    <td>Employee Portal</td>
-                    <td>
-                        <span class="badge operational-badge">Operational</span>
-                    </td>
-                    <td>Sign-in and navigation are working normally.</td>
-                </tr>
-
-                <tr data-status="Degraded">
-                    <td>Payments API</td>
-                    <td>
-                        <span class="badge degraded-badge">Degraded</span>
-                    </td>
-                    <td>Payment confirmations may take longer than usual.</td>
-                </tr>
-
-                <tr data-status="Outage">
-                    <td>Notification Service</td>
-                    <td>
-                        <span class="badge outage-badge">Outage</span>
-                    </td>
-                    <td>Email notifications are temporarily unavailable.</td>
-                </tr>
-            </tbody>
+            <tbody id="serviceTable"></tbody>
         </table>
-    </div>
-
-    <!-- Report Incident -->
-    <div class="section">
-        <h2>Report an incident</h2>
-
-        <form id="incident-preview">
-            <div class="form-container">
-
-                <div class="form-group">
-                    <label>Service</label>
-                    <select required>
-                        <option value="">Select a service</option>
-                        <option>Employee Portal</option>
-                        <option>Payments API</option>
-                        <option>Notification Service</option>
-                    </select>
-                </div>
-
-                <div class="form-group flex-grow">
-                    <label>Incident summary</label>
-                    <textarea
-                        placeholder="Describe what happened (10–120 characters)"
-                        minlength="10"
-                        maxlength="120"
-                        required>
-                    </textarea>
-                </div>
-
-            </div>
-
-            <button type="submit" class="submit-btn">
-                Submit demo report
+ 
+        <p id="emptyState"></p>
+    </section>
+ 
+    <section class="incident-section">
+        <h2>Report an Incident</h2>
+ 
+        <form id="incident-form">
+ 
+            <label for="service">
+                Service
+            </label>
+ 
+            <select id="service">
+                <option value="">Select a service</option>
+                <option>Employee Portal</option>
+                <option>Payments API</option>
+                <option>Notification Service</option>
+            </select>
+ 
+            <span id="serviceError" class="error"></span>
+ 
+            <label for="summary">
+                Incident Summary
+            </label>
+ 
+            <textarea id="summary"
+                placeholder="Describe what happened (10-120 characters)">
+            </textarea>
+ 
+            <span id="summaryError" class="error"></span>
+ 
+            <button type="submit">
+                Submit Demo Report
             </button>
+ 
+            <p id="message"></p>
+ 
         </form>
-    </div>
-
+    </section>
+ 
 </div>
-
+ 
 <script src="app.js"></script>
 </body>
 </html>

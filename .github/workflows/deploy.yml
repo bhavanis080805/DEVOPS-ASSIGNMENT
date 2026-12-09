@@ -1,39 +1,177 @@
-name: Deploy Website
-
+const services = [
+{
+name: "Employee Portal",
+status: "Operational",
+update: "Sign-in and navigation are working normally."
+},
+{
+name: "Payments API",
+status: "Degraded",
+update: "Payment confirmations may take longer than usual."
+},
+{
+name: "Notification Service",
+status: "Outage",
+update: "Email notifications are temporarily unavailable."
+}
+];
+ 
+const tableBody = document.getElementById("serviceTable");
+const filter = document.getElementById("statusFilter");
+const emptyState = document.getElementById("emptyState");
+ 
+function renderServices(selected = "all") {
+ 
+tableBody.innerHTML = "";
+ 
+const filtered = selected === "all"
+? services
+: services.filter(service => service.status === selected);
+ 
+if(filtered.length === 0){
+emptyState.textContent = "No services match this status.";
+return;
+}
+ 
+emptyState.textContent = "";
+ 
+filtered.forEach(service => {
+ 
+const row = document.createElement("tr");
+ 
+row.innerHTML = `
+<td>${service.name}</td>
+<td>
+<span class="badge ${service.status.toLowerCase()}">
+${service.status}
+</span>
+</td>
+<td>${service.update}</td>
+`;
+ 
+tableBody.appendChild(row);
+ 
+});
+}
+ 
+renderServices();
+ 
+filter.addEventListener("change", e => {
+renderServices(e.target.value);
+});
+ 
+document
+.getElementById("incident-form")
+.addEventListener("submit", function(e){
+ 
+e.preventDefault();
+ 
+const service = document.getElementById("service").value;
+const summary = document.getElementById("summary").value.trim();
+ 
+const serviceError = document.getElementById("serviceError");
+const summaryError = document.getElementById("summaryError");
+const message = document.getElementById("message");
+ 
+serviceError.textContent = "";
+summaryError.textContent = "";
+message.textContent = "";
+ 
+let valid = true;
+ 
+if(!service){
+serviceError.textContent =
+"Please select a service.";
+valid = false;
+}
+ 
+if(summary.length < 10 || summary.length > 120){
+summaryError.textContent =
+"Summary must contain 10-120 characters.";
+valid = false;
+}
+ 
+if(valid){
+message.textContent =
+`Demo report accepted for ${service}`;
+this.reset();
+}
+});
+ 
+name: Validate and Deploy Site
+ 
 on:
   push:
     branches:
       - main
-
+ 
 permissions:
   contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
+ 
+env:
+  SITE_DIR: site
+ 
 jobs:
-  deploy:
+  validate:
+ 
     runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+ 
     steps:
+ 
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Setup GitHub Pages
+ 
+      - name: Validate Required Files
+        run: |
+ 
+          for file in index.html styles.css app.js
+          do
+            if [ ! -s "$SITE_DIR/$file" ]; then
+              echo "ERROR: Missing or empty $file"
+              exit 1
+            fi
+          done
+ 
+      - name: Validate Heading
+        run: |
+          grep -q "Service Status Dashboard" $SITE_DIR/index.html || {
+            echo "ERROR: Heading not found"
+            exit 1
+          }
+ 
+      - name: Validate Form ID
+        run: |
+          grep -q 'id="incident-form"' $SITE_DIR/index.html || {
+            echo "ERROR: incident-form missing"
+            exit 1
+          }
+ 
+      - name: Validate JavaScript
+        run: |
+          node --check $SITE_DIR/app.js
+ 
+      - name: Configure Pages
         uses: actions/configure-pages@v5
-
-      - name: Upload Artifact
+ 
+      - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
-
+ 
+  deploy:
+ 
+    needs: validate
+ 
+    runs-on: ubuntu-latest
+ 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+ 
+    steps:
+ 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

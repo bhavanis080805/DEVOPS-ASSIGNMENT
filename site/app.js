@@ -1,44 +1,54 @@
 const filter = document.getElementById("statusFilter");
-const rows = document.querySelectorAll("#serviceTable tr");
 
-// Create message for empty results
-const noResultsRow = document.createElement("tr");
-noResultsRow.innerHTML = `
-  <td colspan="3" style="text-align:center;">
-    No services match this status.
-  </td>
-`;
-noResultsRow.style.display = "none";
+const rows = document.querySelectorAll(
+    "#serviceTable tr[data-status]"
+);
 
-const tableBody = document.getElementById("serviceTable");
-tableBody.appendChild(noResultsRow);
+const noResults = document.getElementById("noResults");
 
-// Filter services
 filter.addEventListener("change", function () {
-  const selected = this.value;
-  let visibleCount = 0;
 
-  rows.forEach(row => {
-    const status = row.dataset.status;
+    const selected = this.value;
 
-    if (selected === "all" || status === selected) {
-      row.style.display = "";
-      visibleCount++;
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const status = row.dataset.status;
+
+        if (selected === "all" || status === selected) {
+
+            row.style.display = "";
+            visibleCount++;
+
+        } else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+    if (visibleCount === 0) {
+
+        noResults.style.display = "";
+
     } else {
-      row.style.display = "none";
-    }
-  });
 
-  // Show message if no services match
-  noResultsRow.style.display =
-    visibleCount === 0 ? "" : "none";
+        noResults.style.display = "none";
+
+    }
+
 });
 
-// Incident form submission
 document
-  .getElementById("incidentForm")
-  .addEventListener("submit", function (e) {
-    e.preventDefault();
-    alert("Incident report submitted successfully!");
-    this.reset();
-  });
+    .getElementById("incidentForm")
+    .addEventListener("submit", function (e) {
+
+        e.preventDefault();
+
+        alert("Incident report submitted successfully!");
+
+        this.reset();
+
+    });
